@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Accent themes — swapped via data-theme on <html> */
+:root,
+:root[data-theme='blush'] {
+  --b50: 255 245 248;
+  --b100: 253 232 239;
+  --b200: 250 210 224;
+  --b300: 244 178 202;
+  --b400: 234 140 175;
+  --b500: 212 106 145;
+  --b600: 184 82 121;
+  --b700: 145 62 96;
+  --bg-a: #fdf1f4;
+  --bg-b: #f8e6f0;
+  --bg-c: #fdf3ea;
+}
+:root[data-theme='lavender'] {
+  --b50: 249 246 255;
+  --b100: 240 234 252;
+  --b200: 224 212 248;
+  --b300: 202 184 240;
+  --b400: 176 150 228;
+  --b500: 146 116 206;
+  --b600: 120 92 178;
+  --b700: 94 72 142;
+  --bg-a: #f6f1fc;
+  --bg-b: #fbeef5;
+  --bg-c: #f1effc;
+}
+:root[data-theme='peach'] {
+  --b50: 255 247 242;
+  --b100: 254 236 226;
+  --b200: 252 216 198;
+  --b300: 247 186 160;
+  --b400: 238 152 122;
+  --b500: 220 118 96;
+  --b600: 190 92 76;
+  --b700: 150 70 60;
+  --bg-a: #fdf3ec;
+  --bg-b: #fbe9ea;
+  --bg-c: #fdf6e8;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans text-ink;
+    background: radial-gradient(ellipse at 10% 0%, var(--bg-a), transparent 60%),
+      radial-gradient(ellipse at 90% 20%, var(--bg-b), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, var(--bg-c), transparent 60%), #fdf8f6;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--b500));
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: rgb(var(--b200));
+  }
+  input[type='date'], input[type='time'] {
+    min-height: 2.5rem;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-3xl border border-white/60 bg-white/55 shadow-glass backdrop-blur-xl;
+  }
+  .glass-strong {
+    @apply rounded-3xl border border-white/70 bg-white/75 shadow-glass backdrop-blur-2xl;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-bloom-400 to-bloom-500 text-white shadow-soft hover:brightness-105 hover:shadow-lg;
+  }
+  .btn-soft {
+    @apply btn bg-bloom-100/80 text-bloom-700 hover:bg-bloom-200/80;
+  }
+  .btn-ghost {
+    @apply btn text-ink-soft hover:bg-white/60 hover:text-ink;
+  }
+  .btn-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft transition hover:bg-white/70 hover:text-bloom-600 active:scale-90;
+  }
+  .field {
+    @apply w-full rounded-2xl border border-bloom-100 bg-white/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition focus:border-bloom-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-bloom-100;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-faint;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium;
+  }
+  .section-title {
+    @apply font-serif text-xl text-ink;
+  }
+}
+
+/* ---------- Scene animations ---------- */
+@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes sway { 0%, 100% { transform: rotate(-0.8deg); } 50% { transform: rotate(0.8deg); } }
+@keyframes flow { from { transform: translateX(0); } to { transform: translateX(-200px); } }
+@keyframes shimmer { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+@keyframes rays { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.42; } }
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes pageflip { 0%, 80%, 100% { transform: skewY(0deg); } 88% { transform: skewY(-6deg); } }
+@keyframes bloomin { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 80px), 110vh, 0) rotate(var(--rot, 540deg)); opacity: 0; }
+}
+@keyframes petal-sway { 0%, 100% { margin-left: -14px; } 50% { margin-left: 14px; } }
+@keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes glow-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--b300) / 0.5); } 50% { box-shadow: 0 0 0 12px rgb(var(--b300) / 0); } }
+
+.anim-drift { animation: drift 60s ease-in-out infinite alternate; }
+.anim-drift-slow { animation: drift 90s ease-in-out infinite alternate-reverse; }
+.anim-sway { animation: sway 7s ease-in-out infinite; transform-box: fill-box; }
+.anim-flow { animation: flow 9s linear infinite; }
+.anim-flow-slow { animation: flow 16s linear infinite; }
+.anim-shimmer { animation: shimmer 4s ease-in-out infinite; }
+.anim-rays { animation: rays 9s ease-in-out infinite; }
+.anim-breathe { animation: breathe 4.5s ease-in-out infinite; }
+.anim-pageflip { animation: pageflip 9s ease-in-out infinite; transform-box: fill-box; transform-origin: left bottom; }
+.anim-bloom { animation: bloomin 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-float { animation: float-soft 6s ease-in-out infinite; }
+.anim-glow { animation: glow-pulse 2.4s ease-out infinite; }
+
+.petal {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  animation: petal-fall var(--dur, 14s) linear infinite, petal-sway 3.5s ease-in-out infinite;
+  animation-delay: var(--delay, 0s), var(--delay, 0s);
+  will-change: transform;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: rgb(var(--b200)); border-radius: 99px; }
+
+/* Reduced motion: honor OS setting and in-app toggle */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .petal { display: none; }
+}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
+}
+html.reduce-motion .petal { display: none; }
