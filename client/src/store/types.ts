@@ -1,10 +1,12 @@
 import type { Ambient } from '../lib/audio';
 import type { Quote } from '../data/quotes';
 
-export type ThemeName = 'blush' | 'lavender' | 'peach';
+export type ThemeName = 'blush' | 'lavender' | 'peach' | 'noir' | 'mono';
+export type Gender = 'female' | 'male' | '';
 
 export interface Profile {
   name: string;
+  gender: Gender;
   targetYear: number;
   examDate: string;
   targetIIT: string;
@@ -141,6 +143,8 @@ export interface MockTest {
   subjects: MockSubject[];
   mistakes?: string;
   analysis?: string;
+  /** Set when the mock was taken in-app: a subject id, or 'mixed'. */
+  quiz?: string;
 }
 
 export type TimerMode = 'focus' | 'break';

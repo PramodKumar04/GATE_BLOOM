@@ -1,7 +1,9 @@
-import { ClipboardCheck, Pencil, Plus, Trash2, TrendingUp, X } from 'lucide-react';
+import { ClipboardCheck, Pencil, Play, Plus, Shuffle, Trash2, TrendingUp, X } from 'lucide-react';
+import QuizRunner, { QUIZ_LEN } from '../components/QuizRunner';
+import { QUIZ_SUBJECTS } from '../data/mcqs';
 import { useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { axisProps, ChartCard, gridProps, Legend, SERIES, SoftTooltip } from '../components/charts';
+import { ChartCard, Legend, SoftTooltip, useChartTheme } from '../components/charts';
 import { SubjectSelect } from '../components/TaskParts';
 import { EmptyState, Field, Glass, Modal, PageHeader, ProgressBar, Stat } from '../components/ui';
 import { SUBJECTS, subjectName, subjectShort } from '../data/syllabus';
@@ -69,6 +71,7 @@ function MockForm({ open, onClose, mock }: { open: boolean; onClose: () => void;
 }
 
 export default function Mocks() {
+  const ct = useChartTheme();
   const mocks = useStore((s) => s.mocks);
   const del = useStore((s) => s.deleteMock);
   const [formOpen, setFormOpen] = useState(false);
@@ -91,12 +94,47 @@ export default function Mocks() {
     return [...m.entries()].map(([id, e]) => ({ name: subjectShort(id), full: subjectName(id), avg: Math.round(e.s / e.n) })).sort((a, b) => a.avg - b.avg);
   }, [mocks]);
 
+  const [quiz, setQuiz] = useState<string | null>(null);
+  const quizBest = useMemo(() => {
+    const b = new Map<string, { best: number; n: number }>();
+    for (const m of mocks) if (m.quiz) {
+      const e = b.get(m.quiz) ?? { best: -Infinity, n: 0 };
+      b.set(m.quiz, { best: Math.max(e.best, scorePct(m)), n: e.n + 1 });
+    }
+    return b;
+  }, [mocks]);
+
   const edit = (m: MockTest) => { setEditing(m); setViewing(null); setFormOpen(true); };
 
   return (
     <div>
       <PageHeader eyebrow="Exam rehearsal" title="Mock Tests" subtitle="Every mock is practice for the real day. The score matters less than what you learn from it."
         action={<button className="btn-primary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-4 w-4" />Record mock</button>} />
+
+      <Glass className="mb-5 p-5">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="section-title">Take a test</h2>
+            <p className="text-sm text-ink-soft">{QUIZ_LEN} MCQs · {QUIZ_LEN * 1.5} minutes · +1 for a right answer, −⅓ for a wrong one. Results are saved below.</p>
+          </div>
+          <button className="btn-primary" onClick={() => setQuiz('mixed')}><Shuffle className="h-4 w-4" />Mixed mock (all subjects)</button>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {QUIZ_SUBJECTS.map((id) => {
+            const b = quizBest.get(id);
+            return (
+              <button key={id} onClick={() => setQuiz(id)} className="group flex items-center gap-3 rounded-2xl bg-white/60 p-3.5 text-left transition hover:bg-white/90">
+                <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-bloom-50 text-xs font-semibold text-bloom-700">{subjectShort(id)}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium">{subjectName(id)}</div>
+                  <div className="text-xs text-ink-faint">{b ? `Best ${Math.round(b.best)}% · ${b.n} attempt${b.n > 1 ? 's' : ''}` : 'Not attempted yet'}</div>
+                </div>
+                <Play className="h-4 w-4 text-bloom-500 opacity-60 transition group-hover:opacity-100" />
+              </button>
+            );
+          })}
+        </div>
+      </Glass>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Mocks taken" value={mocks.length} icon={<ClipboardCheck className="h-4 w-4" />} />
@@ -107,16 +145,16 @@ export default function Mocks() {
 
       <div className="mb-5 grid gap-5 lg:grid-cols-3">
         <ChartCard className="lg:col-span-2" title="Score progression" subtitle="Score and accuracy, in percent, test by test" empty={series.length < 2} emptyText="Record at least two mock tests to see your progression."
-          legend={<Legend items={[{ label: 'Score %', color: SERIES[0] }, { label: 'Accuracy %', color: SERIES[1] }]} />}
+          legend={<Legend items={[{ label: 'Score %', color: ct.series[0] }, { label: 'Accuracy %', color: ct.series[1] }]} />}
           table={{ head: ['Test', 'Score %', 'Accuracy %'], rows: series.map((s) => [s.label, s.score, s.accuracy]) }}>
           <ResponsiveContainer>
             <LineChart data={series} margin={{ top: 8, right: 12 }}>
-              <CartesianGrid {...gridProps} />
-              <XAxis dataKey="name" {...axisProps} />
-              <YAxis {...axisProps} width={32} domain={[0, 100]} />
-              <Tooltip content={<SoftTooltip unit="%" labelFmt={(l) => series.find((s) => s.name === l)?.label ?? l} />} cursor={{ stroke: '#ecc6d4' }} />
-              <Line type="monotone" dataKey="score" name="Score" stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: SERIES[0] }} activeDot={{ r: 6 }} />
-              <Line type="monotone" dataKey="accuracy" name="Accuracy" stroke={SERIES[1]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: SERIES[1] }} activeDot={{ r: 6 }} />
+              <CartesianGrid {...ct.gridProps} />
+              <XAxis dataKey="name" {...ct.axisProps} />
+              <YAxis {...ct.axisProps} width={32} domain={[0, 100]} />
+              <Tooltip content={<SoftTooltip unit="%" labelFmt={(l) => series.find((s) => s.name === l)?.label ?? l} />} cursor={{ stroke: ct.cursorStroke }} />
+              <Line type="monotone" dataKey="score" name="Score" stroke={ct.series[0]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: ct.surface, fill: ct.series[0] }} activeDot={{ r: 6 }} />
+              <Line type="monotone" dataKey="accuracy" name="Accuracy" stroke={ct.series[1]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: ct.surface, fill: ct.series[1] }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -124,11 +162,11 @@ export default function Mocks() {
           table={{ head: ['Subject', 'Average %'], rows: subjectAvg.map((s) => [s.full, s.avg]) }}>
           <ResponsiveContainer>
             <BarChart data={subjectAvg} layout="vertical">
-              <CartesianGrid {...gridProps} horizontal={false} vertical />
-              <XAxis type="number" domain={[0, 100]} {...axisProps} />
-              <YAxis type="category" dataKey="name" {...axisProps} width={44} />
-              <Tooltip content={<SoftTooltip unit="%" />} cursor={{ fill: 'rgba(244,178,202,0.15)' }} />
-              <Bar dataKey="avg" name="Average" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={14} />
+              <CartesianGrid {...ct.gridProps} horizontal={false} vertical />
+              <XAxis type="number" domain={[0, 100]} {...ct.axisProps} />
+              <YAxis type="category" dataKey="name" {...ct.axisProps} width={44} />
+              <Tooltip content={<SoftTooltip unit="%" />} cursor={{ fill: ct.cursorFill }} />
+              <Bar dataKey="avg" name="Average" fill={ct.series[0]} radius={[0, 4, 4, 0]} maxBarSize={14} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -183,6 +221,7 @@ export default function Mocks() {
         )}
       </Modal>
       <MockForm open={formOpen} onClose={() => setFormOpen(false)} mock={editing} />
+      <QuizRunner quiz={quiz} onClose={() => setQuiz(null)} />
     </div>
   );
 }

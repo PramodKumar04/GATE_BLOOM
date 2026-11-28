@@ -13,7 +13,7 @@ import { useUI } from '../store/ui';
 
 export const STATUS_META: Record<ConceptStatus, { label: string; cls: string }> = {
   not_started: { label: 'Not started', cls: 'bg-white/80 text-ink-faint' },
-  in_progress: { label: 'In progress', cls: 'bg-peach-100 text-[#b0603c]' },
+  in_progress: { label: 'In progress', cls: 'bg-peach-100 text-peach-600' },
   completed: { label: 'Completed', cls: 'bg-sage-100 text-sage-600' },
   needs_revision: { label: 'Needs revision', cls: 'bg-lavender-100 text-lavender-600' },
 };
@@ -44,7 +44,7 @@ const ConceptRow = memo(function ConceptRow({ c, st, onOpen }: { c: Concept; st?
         {c.name}
         <span className="ml-2 inline-flex gap-1 align-middle">
           {st?.notes && <StickyNote className="inline h-3.5 w-3.5 text-bloom-300" aria-label="Has notes" />}
-          {st?.weak && <AlertTriangle className="inline h-3.5 w-3.5 text-[#d9895d]" aria-label="Weak" />}
+          {st?.weak && <AlertTriangle className="inline h-3.5 w-3.5 text-peach-600" aria-label="Weak" />}
           {st?.difficult && <Flame className="inline h-3.5 w-3.5 text-bloom-400" aria-label="Difficult" />}
           {(st?.revisionCount ?? 0) > 0 && <span className="chip bg-lavender-100 px-1.5 text-lavender-600">×{st!.revisionCount}</span>}
           {st?.targetDate && !done && <span className="chip bg-white/80 px-1.5 text-ink-faint"><CalendarDays className="h-3 w-3" />{fmtDate(st.targetDate)}</span>}
@@ -59,7 +59,7 @@ const ConceptRow = memo(function ConceptRow({ c, st, onOpen }: { c: Concept; st?
         >
           {Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <button className={cn('btn-icon h-8 w-8', st?.weak && 'text-[#d9895d]')} aria-pressed={!!st?.weak} onClick={() => patch(c.id, { weak: !st?.weak })} title="Mark as weak" aria-label="Mark as weak"><AlertTriangle className="h-4 w-4" /></button>
+        <button className={cn('btn-icon h-8 w-8', st?.weak && 'text-peach-600')} aria-pressed={!!st?.weak} onClick={() => patch(c.id, { weak: !st?.weak })} title="Mark as weak" aria-label="Mark as weak"><AlertTriangle className="h-4 w-4" /></button>
         <button className={cn('btn-icon h-8 w-8', st?.forRevision && 'text-lavender-600')} aria-pressed={!!st?.forRevision} onClick={() => { const on = !st?.forRevision; patch(c.id, { forRevision: on, nextRevision: on ? st?.nextRevision ?? today() : st?.status === 'completed' ? st?.nextRevision : undefined }); if (on) toast('Added to revision'); }} title="Mark for revision" aria-label="Mark for revision"><RefreshCcw className="h-4 w-4" /></button>
         <button className="btn-icon h-8 w-8" onClick={() => onOpen(c.id)} title="Notes & details" aria-label="Notes and details"><NotebookPen className="h-4 w-4" /></button>
       </div>
@@ -123,7 +123,7 @@ function SubjectCard({ subject, filter, q, onOpen }: { subject: Subject; filter:
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-serif text-lg text-ink">{subject.name}</h3>
               <span className={cn('chip', priorityChip[subject.priority])}>{subject.priority}</span>
-              <span className={cn('chip', st.status === 'Completed' ? 'bg-sage-100 text-sage-600' : st.status === 'In progress' ? 'bg-peach-100 text-[#b0603c]' : 'bg-white/80 text-ink-faint')}>{st.status}</span>
+              <span className={cn('chip', st.status === 'Completed' ? 'bg-sage-100 text-sage-600' : st.status === 'In progress' ? 'bg-peach-100 text-peach-600' : 'bg-white/80 text-ink-faint')}>{st.status}</span>
             </div>
             <div className="mt-2 flex items-center gap-3">
               <ProgressBar value={st.percent} className="max-w-xs" />

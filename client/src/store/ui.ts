@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { uid } from '../lib/utils';
+import { withMark } from '../lib/look';
 
 export interface Toast { id: string; message: string; tone: 'success' | 'info' | 'error' }
 export interface Celebration { title: string; message: string; badge?: string }
@@ -21,7 +22,7 @@ export const useUI = create<UIState>()((set) => ({
   toasts: [],
   toast: (message, tone = 'success') => {
     const id = uid();
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, message, tone }] }));
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, message: withMark(message), tone }] }));
     setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3200);
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),

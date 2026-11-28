@@ -223,6 +223,6 @@ export function Petals({ count = 16 }: { count?: number }) {
 
 export const priorityChip: Record<string, string> = {
   High: 'bg-bloom-100 text-bloom-700',
-  Medium: 'bg-peach-100 text-[#b0603c]',
+  Medium: 'bg-peach-100 text-peach-600',
   Low: 'bg-sage-100 text-sage-600',
 };

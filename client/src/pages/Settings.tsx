@@ -8,11 +8,15 @@ import { useStore } from '../store';
 import { SYNC_KEYS, type PersistedState, type ThemeName } from '../store/types';
 import { useUI } from '../store/ui';
 import { cn } from '../lib/utils';
+import { effectiveTheme, FLORAL_THEMES, lookOf, MALE_THEMES } from '../lib/look';
+import type { Gender } from '../store/types';
 
 const THEMES: { value: ThemeName; label: string; swatch: string }[] = [
   { value: 'blush', label: 'Blush', swatch: 'linear-gradient(135deg,#fad2e0,#d46a91)' },
   { value: 'lavender', label: 'Lavender', swatch: 'linear-gradient(135deg,#e0d4f8,#9274ce)' },
   { value: 'peach', label: 'Peach', swatch: 'linear-gradient(135deg,#fcd8c6,#dc7660)' },
+  { value: 'noir', label: 'Dark', swatch: 'linear-gradient(135deg,#3a3d45,#0c0d10)' },
+  { value: 'mono', label: 'White', swatch: 'linear-gradient(135deg,#ffffff,#d6d7da)' },
 ];
 
 function AccountCard() {
@@ -66,6 +70,7 @@ export default function Settings() {
   const update = useStore((s) => s.updateProfile);
   const toast = useUI((s) => s.toast);
   const fileRef = useRef<HTMLInputElement>(null);
+  const activeTheme = effectiveTheme(p);
 
   const exportData = () => {
     const s = useStore.getState();
@@ -102,6 +107,11 @@ export default function Settings() {
         <Glass className="space-y-4 p-6">
           <h2 className="section-title">About you</h2>
           <Field label="Name or nickname"><input className="field" value={p.name} onChange={(e) => update({ name: e.target.value })} placeholder="future IITian" /></Field>
+          <div>
+            <span className="label">Gender</span>
+            <Segmented value={p.gender || 'female'} onChange={(g) => update({ gender: g as Gender, theme: g === 'male' ? 'noir' : 'blush' })} options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }]} />
+            <p className="mt-1.5 text-xs text-ink-faint">Changes the scene and colours: a blossom riverbank, or a night-city rooftop in dark or white.</p>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Target GATE year"><input type="number" className="field" value={p.targetYear} onChange={(e) => update({ targetYear: Number(e.target.value) })} /></Field>
             <Field label="Exam date"><input type="date" className="field" value={p.examDate} onChange={(e) => e.target.value && update({ examDate: e.target.value })} /></Field>
@@ -137,8 +147,8 @@ export default function Settings() {
         <Glass className="space-y-4 p-6">
           <h2 className="section-title">Look & feel</h2>
           <div className="flex gap-3">
-            {THEMES.map((t) => (
-              <button key={t.value} onClick={() => update({ theme: t.value })} aria-pressed={p.theme === t.value} className={cn('flex flex-1 flex-col items-center gap-2 rounded-2xl p-3 text-xs transition', p.theme === t.value ? 'bg-white shadow-soft ring-2 ring-bloom-300' : 'bg-white/40 hover:bg-white/70')}>
+            {THEMES.filter((t) => (lookOf(p) === 'night' ? MALE_THEMES : FLORAL_THEMES).includes(t.value)).map((t) => (
+              <button key={t.value} onClick={() => update({ theme: t.value })} aria-pressed={activeTheme === t.value} className={cn('flex flex-1 flex-col items-center gap-2 rounded-2xl p-3 text-xs transition', activeTheme === t.value ? 'bg-white shadow-soft ring-2 ring-bloom-300' : 'bg-white/40 hover:bg-white/70')}>
                 <span className="h-10 w-10 rounded-full shadow-soft" style={{ background: t.swatch }} />{t.label}
               </button>
             ))}

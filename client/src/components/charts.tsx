@@ -1,5 +1,6 @@
 import { Table2, BarChart3 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useLook } from './Scene';
 import type { TooltipProps } from 'recharts';
 import { cn } from '../lib/utils';
 import { EmptyState, Glass } from './ui';
@@ -9,12 +10,31 @@ export const SERIES = ['#c2457a', '#5a62c9', '#2f8f6f', '#b86a1f'];
 /** Sequential pink ramp, light → dark, for magnitude (heatmap). */
 export const SEQ = ['#fbe3ec', '#f6bfd3', '#ec93b4', '#d76694', '#b8457a'];
 
-export const axisProps = {
-  tick: { fill: '#9a8f9e', fontSize: 11 },
-  axisLine: false,
-  tickLine: false,
-} as const;
-export const gridProps = { stroke: '#f1dfe6', strokeDasharray: '0', vertical: false } as const;
+const axis = (fill: string) => ({ tick: { fill, fontSize: 11 }, axisLine: false, tickLine: false }) as const;
+const grid = (stroke: string) => ({ stroke, strokeDasharray: '0', vertical: false }) as const;
+
+/** Chart colours per theme. Dark and white themes are monochrome; legends carry series identity. */
+const CHART_THEMES = {
+  floral: {
+    series: SERIES, seq: SEQ, empty: 'rgba(255,255,255,0.7)', axisProps: axis('#9a8f9e'), gridProps: grid('#f1dfe6'),
+    cursorFill: 'rgba(244,178,202,0.15)', cursorStroke: '#ecc6d4', refLine: '#9a8f9e', surface: '#ffffff', barBg: 'rgba(251,227,236,0.6)', today: '#c2457a',
+  },
+  noir: {
+    series: ['#ececee', '#868c97', '#c3c7ce', '#5d626c'], seq: ['#2b2d33', '#4a4e57', '#737884', '#a9adb5', '#ececee'],
+    empty: 'rgba(255,255,255,0.06)', axisProps: axis('#8a8e97'), gridProps: grid('#2a2c32'),
+    cursorFill: 'rgba(255,255,255,0.06)', cursorStroke: '#55585f', refLine: '#8a8e97', surface: '#18191d', barBg: 'rgba(255,255,255,0.05)', today: '#ececee',
+  },
+  mono: {
+    series: ['#1f2023', '#8b8f97', '#4b4e55', '#b9bcc2'], seq: ['#e4e4e6', '#c2c3c7', '#95979d', '#5f6168', '#232428'],
+    empty: 'rgba(0,0,0,0.04)', axisProps: axis('#8a8c92'), gridProps: grid('#e6e6e8'),
+    cursorFill: 'rgba(0,0,0,0.05)', cursorStroke: '#c4c5c9', refLine: '#8a8c92', surface: '#ffffff', barBg: 'rgba(0,0,0,0.05)', today: '#1f2023',
+  },
+};
+
+export function useChartTheme() {
+  const { theme } = useLook();
+  return useMemo(() => CHART_THEMES[theme === 'noir' ? 'noir' : theme === 'mono' ? 'mono' : 'floral'], [theme]);
+}
 
 export function SoftTooltip({ active, payload, label, unit = '', labelFmt }: TooltipProps<number, string> & { unit?: string; labelFmt?: (l: string) => string }) {
   if (!active || !payload?.length) return null;

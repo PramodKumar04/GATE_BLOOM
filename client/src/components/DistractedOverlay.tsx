@@ -7,8 +7,10 @@ import { daysUntil } from '../lib/date';
 import { overallProgress, streaks } from '../lib/stats';
 import { useStore } from '../store';
 import { useUI } from '../store/ui';
-import { RiverScene } from './RiverScene';
-import { Petals, ProgressBar } from './ui';
+import { genderize } from '../lib/look';
+import { CampusSlideshow } from './CampusSlideshow';
+import { Ambient, Scene } from './Scene';
+import { ProgressBar } from './ui';
 
 export function DistractedOverlay() {
   const open = useUI((s) => s.distracted);
@@ -64,8 +66,8 @@ export function DistractedOverlay() {
           role="dialog" aria-modal="true" aria-label="A gentle reminder"
         >
           <div className="fixed inset-0">
-            <RiverScene dream />
-            <Petals count={22} />
+            <Scene dream />
+            <Ambient count={22} />
             <div className="absolute inset-0 bg-gradient-to-b from-bloom-100/30 via-transparent to-bloom-200/50" />
           </div>
           <button className="btn-icon fixed right-4 top-4 z-10 bg-white/60 backdrop-blur" onClick={() => back()} aria-label="Close">
@@ -83,7 +85,7 @@ export function DistractedOverlay() {
                     transition={{ duration: 0.7 }}
                     className="font-serif text-2xl leading-snug text-ink sm:text-3xl"
                   >
-                    {pool[idx % pool.length]}
+                    {genderize(pool[idx % pool.length], profile.gender)}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -92,6 +94,10 @@ export function DistractedOverlay() {
                 <div className="rounded-2xl bg-white/60 p-3"><div className="font-serif text-2xl text-bloom-600">{prog.percent}%</div><div className="text-[11px] uppercase tracking-wider text-ink-faint">syllabus done</div></div>
                 <div className="rounded-2xl bg-white/60 p-3"><div className="font-serif text-2xl text-bloom-600">{streak}</div><div className="text-[11px] uppercase tracking-wider text-ink-faint">day streak</div></div>
               </div>
+            </motion.div>
+
+            <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35, duration: 0.8 }} className="w-full">
+              <CampusSlideshow dreamIIT={iit ?? ''} />
             </motion.div>
 
             <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45, duration: 0.8 }} className="glass w-full p-6 sm:p-8">

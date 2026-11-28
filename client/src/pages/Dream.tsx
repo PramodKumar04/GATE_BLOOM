@@ -2,11 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, Mail, MailOpen, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useAllQuotes } from '../components/QuoteCard';
-import { RiverScene } from '../components/RiverScene';
+import { Scene } from '../components/Scene';
 import { Field, Glass, PageHeader, Segmented } from '../components/ui';
 import { QUOTE_CATEGORIES } from '../data/quotes';
 import { diffDays, fmtDate, today } from '../lib/date';
 import { cn } from '../lib/utils';
+import { genderize } from '../lib/look';
 import { useStore } from '../store';
 import { useUI } from '../store/ui';
 
@@ -85,14 +86,14 @@ export default function Dream() {
       <PageHeader eyebrow="Why you started" title="My Dream" subtitle="Write it down. Bloom will gently remind you of it whenever focus slips away." />
 
       <div className="relative mb-6 overflow-hidden rounded-4xl shadow-glass">
-        <div className="absolute inset-0"><RiverScene dream /></div>
+        <div className="absolute inset-0"><Scene dream /></div>
         <div className="relative flex min-h-[320px] items-end p-5 sm:p-8">
           <div className="glass-strong max-w-xl p-6">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-bloom-500">My dream card</p>
             <p className="mt-2 font-serif text-2xl leading-snug text-ink">
               {profile.name ? `${profile.name}, ` : ''}future student of <span className="text-bloom-600">{iit || 'your dream IIT'}</span>{spec ? <> · <span className="italic">{spec}</span></> : null}
             </p>
-            <p className="mt-3 font-serif text-base font-semibold italic text-[#D46A91]">
+            <p className="mt-3 font-serif text-base font-semibold italic text-bloom-500">
               “The IIT I dream of is not just a destination. It is the result of the effort I put in today.”
             </p>
           </div>
@@ -106,7 +107,7 @@ export default function Dream() {
             <Field label="Dream IIT"><input className="field" value={dream.iit} onChange={(e) => update({ iit: e.target.value })} placeholder={profile.targetIIT || 'IIT Bombay'} /></Field>
             <Field label="Dream specialisation"><input className="field" value={dream.specialization} onChange={(e) => update({ specialization: e.target.value })} placeholder={profile.specialization || 'e.g. Artificial Intelligence'} /></Field>
           </div>
-          <Field label="Why I want to crack GATE"><textarea className="field min-h-[100px]" value={dream.why} onChange={(e) => update({ why: e.target.value })} placeholder="For my family, for the research I want to do, for the girl who dreamed of this…" /></Field>
+          <Field label="Why I want to crack GATE"><textarea className="field min-h-[100px]" value={dream.why} onChange={(e) => update({ why: e.target.value })} placeholder={genderize('For my family, for the research I want to do, for the girl who dreamed of this…', profile.gender)} /></Field>
           <Field label="A message to my future self"><textarea className="field min-h-[90px] font-serif" value={dream.futureMessage} onChange={(e) => update({ futureMessage: e.target.value })} placeholder="Short and true. It appears on your “I’m getting distracted” screen." /></Field>
           <p className="text-xs text-ink-faint">Saved automatically.</p>
         </Glass>
@@ -138,7 +139,7 @@ export default function Dream() {
                   const fav = favorites.includes(q.id);
                   return (
                     <motion.li key={q.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-start gap-3 rounded-2xl bg-white/60 p-4">
-                      <p className="flex-1 font-serif text-[15px] leading-snug text-ink">“{q.text}”</p>
+                      <p className="flex-1 font-serif text-[15px] leading-snug text-ink">“{genderize(q.text, profile.gender)}”</p>
                       <div className="flex flex-col">
                         <button className={cn('btn-icon h-8 w-8', fav && 'text-bloom-500')} onClick={() => toggleFav(q.id)} aria-pressed={fav} aria-label={fav ? 'Unfavourite' : 'Favourite'}><Heart className="h-4 w-4" fill={fav ? 'currentColor' : 'none'} /></button>
                         {q.category === 'Mine' && <button className="btn-icon h-8 w-8 hover:!text-red-400" onClick={() => delCustom(q.id)} aria-label="Delete"><Trash2 className="h-4 w-4" /></button>}

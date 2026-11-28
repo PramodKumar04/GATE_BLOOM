@@ -33,7 +33,7 @@ function RevisionRow({ c, st, onOpen }: { c: Concept; st: ConceptState; onOpen: 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <button className="text-left text-sm font-medium text-ink hover:text-bloom-600" onClick={() => onOpen(c.id)}>{c.name}</button>
-          {st.weak && <span className="chip bg-peach-100 text-[#b0603c]">weak</span>}
+          {st.weak && <span className="chip bg-peach-100 text-peach-600">weak</span>}
           {d < 0 && <span className="chip bg-bloom-100 text-bloom-700">{-d}d overdue</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-faint">
@@ -179,7 +179,7 @@ export default function Revision() {
                     <div className="text-sm font-medium">{c.name}</div>
                     <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-ink-faint">
                       {subjectName(c.subjectId)}
-                      {st.weak && <span className="chip bg-peach-100 text-[#b0603c]">weak</span>}
+                      {st.weak && <span className="chip bg-peach-100 text-peach-600">weak</span>}
                       {st.difficult && <span className="chip bg-bloom-100 text-bloom-700">difficult</span>}
                       {st.nextRevision && <span className="chip bg-lavender-100 text-lavender-600">revise {relDay(st.nextRevision).toLowerCase()}</span>}
                     </div>

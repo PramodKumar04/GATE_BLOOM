@@ -15,8 +15,8 @@ export const CATEGORIES: TaskCategory[] = ['Study', 'Revision', 'Practice', 'Moc
 export const categoryStyle: Record<TaskCategory, string> = {
   Study: 'bg-bloom-100 text-bloom-700',
   Revision: 'bg-lavender-100 text-lavender-600',
-  Practice: 'bg-peach-100 text-[#b0603c]',
-  'Mock Test': 'bg-[#fde7ee] text-[#a5466b]',
+  Practice: 'bg-peach-100 text-peach-600',
+  'Mock Test': 'bg-bloom-200/60 text-bloom-700',
   Break: 'bg-sage-100 text-sage-600',
 };
 

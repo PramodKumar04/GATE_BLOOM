@@ -13,6 +13,7 @@ export const REVISION_INTERVALS = [1, 3, 7, 14, 30, 60];
 
 export const DEFAULT_PROFILE: Profile = {
   name: '',
+  gender: '',
   targetYear: 2027,
   examDate: '2027-02-06',
   targetIIT: 'IIT Bombay',

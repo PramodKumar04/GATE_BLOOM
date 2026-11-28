@@ -1,11 +1,13 @@
 import { MotionConfig } from 'framer-motion';
-import { Flower2 } from 'lucide-react';
+import { Flower2, Moon } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AmbientEngine, CelebrationModal, MilestoneWatcher, PetalBurst, TimerEngine, Toasts } from './components/Overlays';
 import { DistractedOverlay } from './components/DistractedOverlay';
 import { Layout } from './components/Layout';
-import { Field, Modal } from './components/ui';
+import { Field, Modal, Segmented } from './components/ui';
+import { effectiveTheme, isDarkTheme, lastLook, lookOf, markFor, rememberLook } from './lib/look';
+import type { Gender } from './store/types';
 import { useStore } from './store';
 import { useAuth } from './store/auth';
 
@@ -26,7 +28,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 function Splash({ text }: { text: string }) {
   return (
     <div className="flex h-screen flex-col items-center justify-center gap-3 text-bloom-500">
-      <Flower2 className="anim-float h-10 w-10" />
+      {lastLook().look === 'night' ? <Moon className="anim-float h-10 w-10" /> : <Flower2 className="anim-float h-10 w-10" />}
       <p className="text-sm text-ink-soft">{text}</p>
     </div>
   );
@@ -40,30 +42,47 @@ function Onboarding() {
   const [iit, setIit] = useState(profile.targetIIT);
   useEffect(() => { setName(profile.name); setExamDate(profile.examDate); setIit(profile.targetIIT); }, [profile.name, profile.examDate, profile.targetIIT]);
   const done = () => update({ name: name.trim(), examDate, targetIIT: iit.trim(), onboarded: true });
+  // Choosing a gender switches the look straight away, so the choice is visible behind the dialog.
+  const setGender = (g: Gender) => update({ gender: g, theme: g === 'male' ? 'noir' : 'blush' });
+  const night = lookOf(profile) === 'night';
   return (
-    <Modal open={!profile.onboarded} onClose={done} title="Welcome to Bloom 🌸">
+    <Modal open={!profile.onboarded} onClose={done} title={`Welcome to Bloom ${markFor(lookOf(profile))}`}>
       <p className="-mt-2 mb-5 text-sm text-ink-soft">Little steps. Daily growth. One big dream. Let’s make this space yours.</p>
       <div className="space-y-4">
         <Field label="What should Bloom call you?"><input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name or nickname" /></Field>
+        <div>
+          <span className="label">I am</span>
+          <Segmented value={profile.gender || 'female'} onChange={(v) => setGender(v as Gender)} options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }]} />
+          <p className="mt-1.5 text-xs text-ink-faint">{night ? 'Night city look · dark and white themes.' : 'Riverbank blossom look · pink, lavender and peach themes.'}</p>
+        </div>
         <Field label="GATE 2027 exam date"><input type="date" className="field" value={examDate} onChange={(e) => setExamDate(e.target.value)} /></Field>
         <Field label="Your dream IIT"><input className="field" value={iit} onChange={(e) => setIit(e.target.value)} placeholder="e.g. IIT Bombay" /></Field>
       </div>
-      <button className="btn-primary mt-6 w-full py-3" onClick={done}><Flower2 className="h-4 w-4" />Begin my journey</button>
+      <button className="btn-primary mt-6 w-full py-3" onClick={done}>{night ? <Moon className="h-4 w-4" /> : <Flower2 className="h-4 w-4" />}Begin my journey</button>
       <p className="mt-3 text-center text-xs text-ink-faint">You can change all of this later in Settings.</p>
     </Modal>
   );
 }
 
 export default function App() {
-  const theme = useStore((s) => s.profile.theme);
+  const gender = useStore((s) => s.profile.gender);
+  const rawTheme = useStore((s) => s.profile.theme);
   const reduceMotion = useStore((s) => s.profile.reduceMotion);
   const status = useAuth((s) => s.status);
   const restore = useAuth((s) => s.restore);
+  const ready = status === 'ready';
 
+  // Apply the theme + look. Before sign-in, reuse the last look seen on this device.
+  const look = ready ? lookOf({ gender }) : lastLook().look;
+  const theme = ready ? effectiveTheme({ gender, theme: rawTheme }) : lastLook().theme;
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.classList.toggle('reduce-motion', reduceMotion);
-  }, [theme, reduceMotion]);
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.dataset.look = look;
+    root.classList.toggle('reduce-motion', reduceMotion);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDarkTheme(theme) ? '#0c0d10' : theme === 'mono' ? '#fafafa' : '#f9dbe5');
+    if (ready) rememberLook(look, theme);
+  }, [theme, look, reduceMotion, ready]);
 
   useEffect(() => { void restore(); }, [restore]);
 

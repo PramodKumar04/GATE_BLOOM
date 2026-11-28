@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  BarChart3, BookOpen, CalendarDays, Cloud, CloudOff, FileQuestion, Flower2, HardDrive, Heart, Home, ListChecks,
+  BarChart3, BookOpen, CalendarDays, Cloud, CloudOff, FileQuestion, Flower2, HardDrive, Heart, Home, ListChecks, Moon,
   Loader2, LogOut, MoreHorizontal, RefreshCcw, Settings, Timer, Trophy, Wind, X, ClipboardCheck,
 } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { cn } from '../lib/utils';
 import { elapsedMs, useStore } from '../store';
 import { useUI } from '../store/ui';
 import { useAuth } from '../store/auth';
+import { Mark, useLook } from './Scene';
 import { fmtClock } from '../lib/date';
 
 export const NAV = [
@@ -53,7 +54,7 @@ function UserChip() {
   const initials = user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="flex items-center gap-2.5 rounded-2xl px-2 py-2">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-bloom-200 to-lavender-200 text-xs font-semibold text-bloom-700">{initials || '🌸'}</span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-bloom-200 to-lavender-200 text-xs font-semibold text-bloom-700">{initials || <Mark />}</span>
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-ink">{user.name}</div>
         <SyncBadge />
@@ -86,6 +87,7 @@ function MiniTimer() {
 }
 
 export function Layout() {
+  const night = useLook().look === 'night';
   const location = useLocation();
   const setDistracted = useUI((s) => s.setDistracted);
   const [drawer, setDrawer] = useState(false);
@@ -98,7 +100,7 @@ export function Layout() {
         <div className="glass flex h-full flex-col p-3">
           <NavLink to="/" className="mb-4 flex items-center gap-3 px-3 pt-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-bloom-200 to-bloom-400 text-white shadow-soft">
-              <Flower2 className="h-5 w-5" />
+              {night ? <Moon className="h-5 w-5" /> : <Flower2 className="h-5 w-5" />}
             </span>
             <span>
               <span className="block font-serif text-xl leading-none text-ink">Bloom</span>

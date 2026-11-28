@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { dailyQuote, QUOTES, randomQuote, type Quote } from '../data/quotes';
 import { cn } from '../lib/utils';
 import { useStore } from '../store';
+import { genderize } from '../lib/look';
 
 export function useAllQuotes(): Quote[] {
   const custom = useStore((s) => s.customQuotes);
@@ -13,6 +14,7 @@ export function useAllQuotes(): Quote[] {
 export function QuoteCard({ className }: { className?: string }) {
   const all = useAllQuotes();
   const favorites = useStore((s) => s.favorites);
+  const gender = useStore((s) => s.profile.gender);
   const toggle = useStore((s) => s.toggleFavorite);
   const [q, setQ] = useState<Quote>(() => dailyQuote(QUOTES));
   const fav = favorites.includes(q.id);
@@ -32,7 +34,7 @@ export function QuoteCard({ className }: { className?: string }) {
       </div>
       <AnimatePresence mode="wait">
         <motion.p key={q.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="font-serif text-xl leading-snug text-ink">
-          “{q.text}”
+          “{genderize(q.text, gender)}”
         </motion.p>
       </AnimatePresence>
     </div>

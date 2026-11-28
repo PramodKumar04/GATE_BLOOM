@@ -9,6 +9,8 @@ import { completedSubjects, overallProgress, pyqTotals, streaks, totalMinutes } 
 import { elapsedMs, useStore } from '../store';
 import { useUI } from '../store/ui';
 import { NamedIcon } from './ui';
+import { Mark } from './Scene';
+import { currentLook } from '../lib/look';
 
 export function Toasts() {
   const toasts = useUI((s) => s.toasts);
@@ -44,7 +46,7 @@ export function PetalBurst() {
     return () => clearTimeout(t);
   }, [burst]);
   const petals = useMemo(
-    () => Array.from({ length: 36 }, (_, i) => ({ a: (i / 36) * Math.PI * 2 + Math.random() * 0.3, d: 140 + Math.random() * 260, r: Math.random() * 720, s: 10 + Math.random() * 12, c: ['#f6b6ca', '#fbd3df', '#eea0bb', '#d9c8f3', '#fde2c9'][i % 5] })),
+    () => Array.from({ length: 36 }, (_, i) => ({ a: (i / 36) * Math.PI * 2 + Math.random() * 0.3, d: 140 + Math.random() * 260, r: Math.random() * 720, s: 10 + Math.random() * 12, c: (currentLook() === 'night' ? ['#f4f4f5', '#c9ccd2', '#8e939c', '#e2e4e8', '#a9adb5'] : ['#f6b6ca', '#fbd3df', '#eea0bb', '#d9c8f3', '#fde2c9'])[i % 5] })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [active],
   );
@@ -90,7 +92,7 @@ export function CelebrationModal() {
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-bloom-500">Milestone unlocked</p>
             <h2 className="mt-2 text-2xl">{c.title}</h2>
             <p className="mt-2 text-sm text-ink-soft">{c.message}</p>
-            <button className="btn-primary mt-6" onClick={close} autoFocus>Thank you, Bloom 🌸</button>
+            <button className="btn-primary mt-6" onClick={close} autoFocus>Thank you, Bloom <Mark /></button>
           </motion.div>
         </motion.div>
       )}

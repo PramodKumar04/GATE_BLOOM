@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, ChevronLeft, ChevronRight, Clock, ListChecks, Plus, Rows3 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { categoryStyle, TaskForm, TaskItem } from '../components/TaskParts';
+import { Mark } from '../components/Scene';
 import { EmptyState, Glass, PageHeader, ProgressBar, ProgressRing, Segmented } from '../components/ui';
 import { addDays, fmtLong, fmtMinutes, hmToMin, nowHM, relDay, today } from '../lib/date';
 import { isOverdue } from '../lib/stats';
@@ -144,7 +145,7 @@ export default function Plan() {
                 </ul>
                 {pending.length === 0 && (
                   <motion.p initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-gradient-to-r from-bloom-50 to-lavender-100 p-5 text-center font-serif text-lg text-bloom-700">
-                    All done for the day. Look at you bloom. 🌸
+                    All done for the day. Look at you go. <Mark />
                   </motion.p>
                 )}
                 {completed.length > 0 && (

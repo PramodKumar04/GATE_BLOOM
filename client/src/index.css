@@ -2,7 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Accent themes — swapped via data-theme on <html> */
+/* ------------------------------------------------------------------
+   Themes — swapped via data-theme on <html>.
+   Floral (pink / lavender / peach) share the neutrals below;
+   'noir' (dark) and 'mono' (white) are the night-look themes.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --surface: 255 255 255;
+  --ink: 61 53 64;
+  --ink-soft: 107 96 112;
+  --ink-faint: 154 143 158;
+  --cream: 253 248 243;
+  --lav100: 239 234 251;
+  --lav200: 222 212 245;
+  --lav400: 179 160 230;
+  --lav600: 138 114 201;
+  --pea100: 253 238 228;
+  --pea200: 251 217 196;
+  --pea400: 244 173 134;
+  --pea600: 176 96 60;
+  --sag100: 233 242 234;
+  --sag200: 208 228 211;
+  --sag400: 143 191 151;
+  --sag600: 94 148 104;
+  --shadow: 160 90 120;
+  --shadow-a: 0.18;
+  --glass-hl: rgba(255, 255, 255, 0.6);
+  --bg-base: #fdf8f6;
+}
 :root,
 :root[data-theme='blush'] {
   --b50: 255 245 248;
@@ -44,6 +72,83 @@
   --bg-c: #fdf6e8;
 }
 
+/* Dark — near-black with silver accents (night look) */
+:root[data-theme='noir'] {
+  color-scheme: dark;
+  --surface: 24 25 29;
+  --ink: 236 236 238;
+  --ink-soft: 172 175 182;
+  --ink-faint: 122 125 133;
+  --cream: 30 31 35;
+  --b50: 32 33 38;
+  --b100: 42 44 50;
+  --b200: 62 65 72;
+  --b300: 118 122 131;
+  --b400: 196 199 205;
+  --b500: 236 237 239;
+  --b600: 244 244 245;
+  --b700: 250 250 250;
+  --lav100: 40 41 48;
+  --lav200: 56 58 66;
+  --lav400: 140 144 154;
+  --lav600: 204 207 214;
+  --pea100: 46 44 42;
+  --pea200: 64 61 58;
+  --pea400: 160 154 148;
+  --pea600: 218 212 205;
+  --sag100: 36 43 39;
+  --sag200: 52 61 55;
+  --sag400: 120 138 126;
+  --sag600: 186 206 193;
+  --shadow: 0 0 0;
+  --shadow-a: 0.45;
+  --glass-hl: rgba(255, 255, 255, 0.05);
+  --bg-a: #16171c;
+  --bg-b: #1a1c22;
+  --bg-c: #111216;
+  --bg-base: #0c0d10;
+}
+:root[data-theme='noir'] .glass,
+:root[data-theme='noir'] .glass-strong {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* White — clean monochrome (night look, light mode) */
+:root[data-theme='mono'] {
+  --surface: 255 255 255;
+  --ink: 22 22 25;
+  --ink-soft: 84 86 92;
+  --ink-faint: 136 138 145;
+  --cream: 250 250 250;
+  --b50: 247 247 248;
+  --b100: 236 236 238;
+  --b200: 214 215 218;
+  --b300: 168 170 175;
+  --b400: 82 84 90;
+  --b500: 36 37 41;
+  --b600: 24 25 28;
+  --b700: 14 14 16;
+  --lav100: 238 238 241;
+  --lav200: 222 223 227;
+  --lav400: 150 152 159;
+  --lav600: 68 70 77;
+  --pea100: 242 240 237;
+  --pea200: 226 223 219;
+  --pea400: 156 151 145;
+  --pea600: 82 77 71;
+  --sag100: 236 240 237;
+  --sag200: 216 223 218;
+  --sag400: 140 152 144;
+  --sag600: 60 74 65;
+  --shadow: 0 0 0;
+  --shadow-a: 0.1;
+  --glass-hl: rgba(255, 255, 255, 0.7);
+  --bg-a: #f4f4f5;
+  --bg-b: #efeff1;
+  --bg-c: #f8f8f8;
+  --bg-base: #fafafa;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -53,7 +158,7 @@
     @apply font-sans text-ink;
     background: radial-gradient(ellipse at 10% 0%, var(--bg-a), transparent 60%),
       radial-gradient(ellipse at 90% 20%, var(--bg-b), transparent 55%),
-      radial-gradient(ellipse at 50% 100%, var(--bg-c), transparent 60%), #fdf8f6;
+      radial-gradient(ellipse at 50% 100%, var(--bg-c), transparent 60%), var(--bg-base);
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -164,3 +269,34 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
 html.reduce-motion .petal { display: none; }
+
+/* ---------- Night-city scene ---------- */
+@keyframes rain-fall {
+  0% { transform: translate3d(0, -15vh, 0); opacity: 0; }
+  10% { opacity: var(--op, 0.5); }
+  100% { transform: translate3d(-40px, 115vh, 0); opacity: 0; }
+}
+@keyframes sweep { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(18deg); } }
+@keyframes flicker { 0%, 92%, 100% { opacity: 1; } 94% { opacity: 0.35; } 96% { opacity: 0.9; } 98% { opacity: 0.5; } }
+@keyframes screen-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.85; } }
+@keyframes blink { 0%, 70%, 100% { opacity: 0.15; } 80% { opacity: 1; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+
+.raindrop {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--rain, rgba(220, 225, 235, 0.7)));
+  animation: rain-fall var(--dur, 1.2s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+.anim-sweep { animation: sweep 14s ease-in-out infinite; transform-box: view-box; }
+.anim-flicker { animation: flicker 7s steps(1) infinite; }
+.anim-screen { animation: screen-glow 3.5s ease-in-out infinite; }
+.anim-blink { animation: blink 2.4s ease-in-out infinite; }
+.anim-twinkle { animation: twinkle 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { .raindrop { display: none; } }
+html.reduce-motion .raindrop { display: none; }

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookX, Check, Eye, Pencil, Plus, Target, Timer, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { axisProps, ChartCard, gridProps, Legend, SERIES, SoftTooltip } from '../components/charts';
+import { ChartCard, Legend, SoftTooltip, useChartTheme } from '../components/charts';
 import { SubjectSelect } from '../components/TaskParts';
 import { EmptyState, Field, Glass, Modal, PageHeader, Segmented, Stat } from '../components/ui';
 import { SUBJECT_BY_ID, SUBJECTS, subjectName, subjectShort } from '../data/syllabus';
@@ -169,6 +169,7 @@ export function ErrorNotebook() {
 }
 
 export default function Pyq() {
+  const ct = useChartTheme();
   const records = useStore((s) => s.pyq);
   const mistakes = useStore((s) => s.mistakes);
   const del = useStore((s) => s.deletePyq);
@@ -213,16 +214,16 @@ export default function Pyq() {
       {tab === 'dashboard' && (
         <div className="grid gap-5 lg:grid-cols-2">
           <ChartCard title="Subject-wise practice" subtitle="Questions attempted vs solved correctly" empty={!bySubject.length} emptyText="Log your first PYQ session to see subject-wise practice."
-            legend={<Legend items={[{ label: 'Attempted', color: SERIES[1] }, { label: 'Correct', color: SERIES[0] }]} />}
+            legend={<Legend items={[{ label: 'Attempted', color: ct.series[1] }, { label: 'Correct', color: ct.series[0] }]} />}
             table={{ head: ['Subject', 'Attempted', 'Correct', 'Accuracy'], rows: bySubject.map((s) => [s.full, s.attempted, s.correct, `${s.accuracy}%`]) }}>
             <ResponsiveContainer>
               <BarChart data={bySubject} barGap={2} barCategoryGap="28%">
-                <CartesianGrid {...gridProps} />
-                <XAxis dataKey="name" {...axisProps} />
-                <YAxis {...axisProps} width={32} allowDecimals={false} />
-                <Tooltip content={<SoftTooltip />} cursor={{ fill: 'rgba(244,178,202,0.15)' }} />
-                <Bar dataKey="attempted" name="Attempted" fill={SERIES[1]} radius={[4, 4, 0, 0]} maxBarSize={18} />
-                <Bar dataKey="correct" name="Correct" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <CartesianGrid {...ct.gridProps} />
+                <XAxis dataKey="name" {...ct.axisProps} />
+                <YAxis {...ct.axisProps} width={32} allowDecimals={false} />
+                <Tooltip content={<SoftTooltip />} cursor={{ fill: ct.cursorFill }} />
+                <Bar dataKey="attempted" name="Attempted" fill={ct.series[1]} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="correct" name="Correct" fill={ct.series[0]} radius={[4, 4, 0, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -230,11 +231,11 @@ export default function Pyq() {
             table={{ head: ['Category', 'Count'], rows: byCategory.map((c) => [c.name, c.count]) }}>
             <ResponsiveContainer>
               <BarChart data={byCategory} layout="vertical" margin={{ left: 10 }}>
-                <CartesianGrid {...gridProps} horizontal={false} vertical />
-                <XAxis type="number" {...axisProps} allowDecimals={false} />
-                <YAxis type="category" dataKey="name" {...axisProps} width={110} />
-                <Tooltip content={<SoftTooltip />} cursor={{ fill: 'rgba(244,178,202,0.15)' }} />
-                <Bar dataKey="count" name="Mistakes" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={16} />
+                <CartesianGrid {...ct.gridProps} horizontal={false} vertical />
+                <XAxis type="number" {...ct.axisProps} allowDecimals={false} />
+                <YAxis type="category" dataKey="name" {...ct.axisProps} width={110} />
+                <Tooltip content={<SoftTooltip />} cursor={{ fill: ct.cursorFill }} />
+                <Bar dataKey="count" name="Mistakes" fill={ct.series[0]} radius={[0, 4, 4, 0]} maxBarSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>

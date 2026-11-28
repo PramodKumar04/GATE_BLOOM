@@ -11,7 +11,7 @@ import type { Task } from '../store/types';
 import { useUI } from '../store/ui';
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const dot: Record<string, string> = { Study: 'bg-bloom-400', Revision: 'bg-lavender-400', Practice: 'bg-peach-400', 'Mock Test': 'bg-[#c2457a]', Break: 'bg-sage-400' };
+const dot: Record<string, string> = { Study: 'bg-bloom-400', Revision: 'bg-lavender-400', Practice: 'bg-peach-400', 'Mock Test': 'bg-bloom-600', Break: 'bg-sage-400' };
 
 export default function CalendarPage() {
   const tasks = useStore((s) => s.tasks);
@@ -70,7 +70,7 @@ export default function CalendarPage() {
     const items: { date: string; label: string; kind: string }[] = [];
     tasks.filter((x) => !x.done && x.date >= t && x.date <= end && (x.category === 'Mock Test' || x.priority === 'High')).forEach((x) => items.push({ date: x.date, label: x.title, kind: x.category }));
     targetsByDate.forEach((ids, d) => { if (d >= t && d <= end) ids.forEach((id) => items.push({ date: d, label: `Finish ${conceptName(id)}`, kind: 'Target' })); });
-    if (examDate >= t) items.push({ date: examDate, label: 'GATE exam day 🌸', kind: 'Exam' });
+    if (examDate >= t) items.push({ date: examDate, label: 'GATE exam day', kind: 'Exam' });
     return items.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 10);
   }, [tasks, targetsByDate, t, examDate]);
 
@@ -107,7 +107,7 @@ export default function CalendarPage() {
                     isSel ? 'bg-white shadow-soft ring-2 ring-bloom-200' : 'bg-white/40 hover:bg-white/70', !inMonth && 'opacity-40', dragOver === d && 'ring-2 ring-bloom-400')}
                   aria-label={`${fmtLong(d)}: ${list.length} tasks, ${rev} revisions`} aria-pressed={isSel}
                 >
-                  <span className={cn('mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs', d === t ? 'bg-bloom-500 font-semibold text-white' : 'text-ink-soft', d === examDate && 'ring-2 ring-[#c2457a]')}>{fromDateStr(d).getDate()}</span>
+                  <span className={cn('mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs', d === t ? 'bg-bloom-500 font-semibold text-white' : 'text-ink-soft', d === examDate && 'ring-2 ring-bloom-600')}>{fromDateStr(d).getDate()}</span>
                   <span className="hidden flex-col gap-0.5 sm:flex">
                     {list.slice(0, view === 'week' ? 8 : 2).map((x) => (
                       <span key={x.id} draggable onDragStart={(e) => e.dataTransfer.setData('text/task', x.id)} className={cn('chip block cursor-grab truncate px-1.5 text-left', categoryStyle[x.category], x.done && 'line-through opacity-60')}>{x.title}</span>
@@ -150,7 +150,7 @@ export default function CalendarPage() {
                 {selTargets.length > 0 && (
                   <div>
                     <div className="label">Target completion</div>
-                    <ul className="space-y-1">{selTargets.map((id) => <li key={id} className="flex items-center gap-2 rounded-xl bg-peach-100/60 px-3 py-2 text-sm"><Flag className="h-3.5 w-3.5 text-[#b0603c]" />{conceptName(id)}</li>)}</ul>
+                    <ul className="space-y-1">{selTargets.map((id) => <li key={id} className="flex items-center gap-2 rounded-xl bg-peach-100/60 px-3 py-2 text-sm"><Flag className="h-3.5 w-3.5 text-peach-600" />{conceptName(id)}</li>)}</ul>
                   </div>
                 )}
               </div>

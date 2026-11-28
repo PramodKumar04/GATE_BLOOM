@@ -1,7 +1,7 @@
 import { Flame } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { axisProps, ChartCard, gridProps, SEQ, SERIES, SoftTooltip } from '../components/charts';
+import { ChartCard, SoftTooltip, useChartTheme } from '../components/charts';
 import { Glass, PageHeader, Segmented, Stat } from '../components/ui';
 import { ALL_CONCEPTS, SUBJECTS, subjectName } from '../data/syllabus';
 import { addDays, fmtDate, fmtMinutes, fromDateStr, today, toDateStr, weekStart } from '../lib/date';
@@ -12,6 +12,7 @@ import { useStore } from '../store';
 const h1 = (min: number) => Math.round((min / 60) * 10) / 10;
 
 function Heatmap({ byDate }: { byDate: Map<string, number> }) {
+  const ct = useChartTheme();
   const weeks = 26;
   const t = today();
   const start = addDays(weekStart(t), -(weeks - 1) * 7);
@@ -35,7 +36,7 @@ function Heatmap({ byDate }: { byDate: Map<string, number> }) {
                 <button
                   key={d} type="button"
                   className={cn('h-4 w-4 rounded-[4px] transition-transform hover:scale-125', future && 'opacity-0')}
-                  style={{ background: lv < 0 ? 'rgba(255,255,255,0.7)' : SEQ[lv], boxShadow: d === t ? '0 0 0 1.5px #c2457a' : undefined }}
+                  style={{ background: lv < 0 ? ct.empty : ct.seq[lv], boxShadow: d === t ? `0 0 0 1.5px ${ct.today}` : undefined }}
                   onMouseEnter={() => setHover({ d, m })} onFocus={() => setHover({ d, m })}
                   aria-label={`${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}: ${fmtMinutes(m)}`}
                   disabled={future}
@@ -47,13 +48,14 @@ function Heatmap({ byDate }: { byDate: Map<string, number> }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
         <span className="min-h-[1rem] text-ink-soft">{hover ? `${fmtDate(hover.d, { weekday: 'long', day: 'numeric', month: 'short' })} — ${hover.m ? fmtMinutes(hover.m) : 'no study logged'}` : 'Hover a day to see details'}</span>
-        <span className="flex items-center gap-1">Less {['rgba(255,255,255,0.7)', ...SEQ].map((c) => <span key={c} className="h-3 w-3 rounded-[3px]" style={{ background: c }} />)} More</span>
+        <span className="flex items-center gap-1">Less {[ct.empty, ...ct.seq].map((c) => <span key={c} className="h-3 w-3 rounded-[3px]" style={{ background: c }} />)} More</span>
       </div>
     </div>
   );
 }
 
 export default function Analytics() {
+  const ct = useChartTheme();
   const sessions = useStore((s) => s.sessions);
   const concepts = useStore((s) => s.concepts);
   const pyq = useStore((s) => s.pyq);
@@ -144,12 +146,12 @@ export default function Analytics() {
           <div className="mb-2 -mt-1 flex justify-end"><Segmented size="sm" value={range} onChange={setRange} options={[{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]} /></div>
           <ResponsiveContainer height="85%">
             <BarChart data={timeData} barCategoryGap="30%">
-              <CartesianGrid {...gridProps} />
-              <XAxis dataKey="name" {...axisProps} interval="preserveStartEnd" />
-              <YAxis {...axisProps} width={30} />
-              <Tooltip content={<SoftTooltip unit="h" />} cursor={{ fill: 'rgba(244,178,202,0.15)' }} />
-              {goalLine && <ReferenceLine y={goalLine} stroke="#9a8f9e" strokeDasharray="4 4" />}
-              <Bar dataKey="hours" name="Studied" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={26} />
+              <CartesianGrid {...ct.gridProps} />
+              <XAxis dataKey="name" {...ct.axisProps} interval="preserveStartEnd" />
+              <YAxis {...ct.axisProps} width={30} />
+              <Tooltip content={<SoftTooltip unit="h" />} cursor={{ fill: ct.cursorFill }} />
+              {goalLine && <ReferenceLine y={goalLine} stroke={ct.refLine} strokeDasharray="4 4" />}
+              <Bar dataKey="hours" name="Studied" fill={ct.series[0]} radius={[4, 4, 0, 0]} maxBarSize={26} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -158,12 +160,12 @@ export default function Analytics() {
           table={{ head: ['Day', 'Avg hours'], rows: consistency.map((d) => [d.name, d.avg]) }}>
           <ResponsiveContainer>
             <AreaChart data={consistency}>
-              <defs><linearGradient id="cons" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={SERIES[1]} stopOpacity={0.25} /><stop offset="1" stopColor={SERIES[1]} stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid {...gridProps} />
-              <XAxis dataKey="name" {...axisProps} interval={9} />
-              <YAxis {...axisProps} width={30} />
-              <Tooltip content={<SoftTooltip unit="h" />} cursor={{ stroke: '#ecc6d4' }} />
-              <Area type="monotone" dataKey="avg" name="7-day avg" stroke={SERIES[1]} strokeWidth={2} fill="url(#cons)" />
+              <defs><linearGradient id="cons" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={ct.series[1]} stopOpacity={0.25} /><stop offset="1" stopColor={ct.series[1]} stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid {...ct.gridProps} />
+              <XAxis dataKey="name" {...ct.axisProps} interval={9} />
+              <YAxis {...ct.axisProps} width={30} />
+              <Tooltip content={<SoftTooltip unit="h" />} cursor={{ stroke: ct.cursorStroke }} />
+              <Area type="monotone" dataKey="avg" name="7-day avg" stroke={ct.series[1]} strokeWidth={2} fill="url(#cons)" />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -172,11 +174,11 @@ export default function Analytics() {
           table={{ head: ['Subject', '% complete', 'Hours'], rows: subjects.map((s) => [s.full, `${s.pct}%`, s.hours]) }}>
           <ResponsiveContainer>
             <BarChart data={subjects} layout="vertical" margin={{ left: 4 }}>
-              <CartesianGrid {...gridProps} horizontal={false} vertical />
-              <XAxis type="number" domain={[0, 100]} {...axisProps} />
-              <YAxis type="category" dataKey="name" {...axisProps} width={44} />
-              <Tooltip content={<SoftTooltip unit="%" />} cursor={{ fill: 'rgba(244,178,202,0.15)' }} />
-              <Bar dataKey="pct" name="Complete" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={14} background={{ fill: 'rgba(251,227,236,0.6)', radius: 4 }} />
+              <CartesianGrid {...ct.gridProps} horizontal={false} vertical />
+              <XAxis type="number" domain={[0, 100]} {...ct.axisProps} />
+              <YAxis type="category" dataKey="name" {...ct.axisProps} width={44} />
+              <Tooltip content={<SoftTooltip unit="%" />} cursor={{ fill: ct.cursorFill }} />
+              <Bar dataKey="pct" name="Complete" fill={ct.series[0]} radius={[0, 4, 4, 0]} maxBarSize={14} background={{ fill: ct.barBg, radius: 4 }} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -185,12 +187,12 @@ export default function Analytics() {
           table={{ head: ['Date', 'Concepts done'], rows: completion.filter((_, i) => i % 7 === 0 || i === completion.length - 1).map((d) => [d.name, d.done]) }}>
           <ResponsiveContainer>
             <AreaChart data={completion}>
-              <defs><linearGradient id="comp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={SERIES[2]} stopOpacity={0.25} /><stop offset="1" stopColor={SERIES[2]} stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid {...gridProps} />
-              <XAxis dataKey="name" {...axisProps} interval="preserveStartEnd" />
-              <YAxis {...axisProps} width={30} allowDecimals={false} />
-              <Tooltip content={<SoftTooltip />} cursor={{ stroke: '#ecc6d4' }} />
-              <Area type="stepAfter" dataKey="done" name="Concepts" stroke={SERIES[2]} strokeWidth={2} fill="url(#comp)" />
+              <defs><linearGradient id="comp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={ct.series[2]} stopOpacity={0.25} /><stop offset="1" stopColor={ct.series[2]} stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid {...ct.gridProps} />
+              <XAxis dataKey="name" {...ct.axisProps} interval="preserveStartEnd" />
+              <YAxis {...ct.axisProps} width={30} allowDecimals={false} />
+              <Tooltip content={<SoftTooltip />} cursor={{ stroke: ct.cursorStroke }} />
+              <Area type="stepAfter" dataKey="done" name="Concepts" stroke={ct.series[2]} strokeWidth={2} fill="url(#comp)" />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -199,11 +201,11 @@ export default function Analytics() {
           table={{ head: ['Test', 'Score %'], rows: mockSeries.map((m) => [m.label, m.score]) }}>
           <ResponsiveContainer>
             <LineChart data={mockSeries} margin={{ top: 8, right: 10 }}>
-              <CartesianGrid {...gridProps} />
-              <XAxis dataKey="name" {...axisProps} />
-              <YAxis {...axisProps} width={30} domain={[0, 100]} />
-              <Tooltip content={<SoftTooltip unit="%" labelFmt={(l) => mockSeries.find((m) => m.name === l)?.label ?? l} />} cursor={{ stroke: '#ecc6d4' }} />
-              <Line type="monotone" dataKey="score" name="Score" stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4, fill: SERIES[0], stroke: '#fff', strokeWidth: 2 }} />
+              <CartesianGrid {...ct.gridProps} />
+              <XAxis dataKey="name" {...ct.axisProps} />
+              <YAxis {...ct.axisProps} width={30} domain={[0, 100]} />
+              <Tooltip content={<SoftTooltip unit="%" labelFmt={(l) => mockSeries.find((m) => m.name === l)?.label ?? l} />} cursor={{ stroke: ct.cursorStroke }} />
+              <Line type="monotone" dataKey="score" name="Score" stroke={ct.series[0]} strokeWidth={2} dot={{ r: 4, fill: ct.series[0], stroke: ct.surface, strokeWidth: 2 }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>

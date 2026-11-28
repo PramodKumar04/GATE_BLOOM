@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { Glass, NamedIcon, PageHeader, ProgressBar } from '../components/ui';
+import { useLook } from '../components/Scene';
 import { MILESTONES } from '../data/milestones';
 import { daysUntil, diffDays, fmtDate } from '../lib/date';
 import { completedSubjects, overallProgress, pyqTotals, streaks, totalMinutes } from '../lib/stats';
@@ -8,6 +9,7 @@ import { cn } from '../lib/utils';
 import { useStore } from '../store';
 
 function Journey({ percent, daysLeft, totalDays }: { percent: number; daysLeft: number; totalDays: number }) {
+  const night = useLook().look === 'night';
   const stops = [
     { at: 0, label: 'The first step' },
     { at: 25, label: 'Roots' },
@@ -27,7 +29,7 @@ function Journey({ percent, daysLeft, totalDays }: { percent: number; daysLeft: 
       <div className="mt-2 grid grid-cols-5 text-center">
         {stops.map((s) => (
           <div key={s.at} className="flex flex-col items-center">
-            <span className={cn('flex h-9 w-9 items-center justify-center rounded-full text-lg transition', percent >= s.at ? 'bg-gradient-to-br from-bloom-200 to-bloom-400 shadow-glow' : 'bg-white/60 grayscale')}>🌸</span>
+            <span className={cn('flex h-9 w-9 items-center justify-center rounded-full text-lg transition', percent >= s.at ? 'bg-gradient-to-br from-bloom-200 to-bloom-400 shadow-glow' : 'bg-white/60 grayscale')}>{night ? '★' : '🌸'}</span>
             <span className="mt-1.5 text-xs font-medium text-ink">{s.label}</span>
             <span className="text-[10px] text-ink-faint">{s.at}%</span>
           </div>

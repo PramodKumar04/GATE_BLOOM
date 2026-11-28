@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, EyeOff, Flower2, Loader2, Lock, Mail, User as UserIcon, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, Flower2, Moon, Loader2, Lock, Mail, User as UserIcon, KeyRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BackendPill } from '../components/BackendStatus';
-import { RiverScene } from '../components/RiverScene';
-import { Petals, Segmented } from '../components/ui';
+import { Ambient, Mark, Scene, useLook } from '../components/Scene';
+import { Segmented } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../store/auth';
 
@@ -19,6 +19,7 @@ function InputRow({ icon: Icon, children }: { icon: typeof Mail; children: React
 }
 
 export default function Login() {
+  const night = useLook().look === 'night';
   const login = useAuth((s) => s.login);
   const register = useAuth((s) => s.register);
   const [mode, setMode] = useState<Mode>('signin');
@@ -50,11 +51,11 @@ export default function Login() {
 
   return (
     <div className="fixed inset-0 overflow-y-auto">
-      <div className="fixed inset-0"><RiverScene /><Petals count={16} /></div>
+      <div className="fixed inset-0"><Scene /><Ambient count={16} /></div>
       <div className="relative flex min-h-full flex-col items-center justify-center gap-5 px-4 py-10">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="glass-strong w-full max-w-md p-7 sm:p-9">
           <div className="mb-6 text-center">
-            <div className="anim-float mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-bloom-200 to-bloom-400 text-white shadow-soft"><Flower2 className="h-7 w-7" /></div>
+            <div className="anim-float mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-bloom-200 to-bloom-400 text-white shadow-soft">{night ? <Moon className="h-7 w-7" /> : <Flower2 className="h-7 w-7" />}</div>
             <h1 className="text-3xl">Bloom</h1>
             <p className="mt-1 text-sm text-ink-soft">Your GATE 2027 Journey</p>
             <p className="mt-2 font-serif text-sm italic text-bloom-600">Little steps. Daily growth. One big dream.</p>
@@ -92,7 +93,7 @@ export default function Login() {
 
             <button className="btn-primary w-full py-3 text-base" disabled={busy || !email || !password || (mode === 'signup' && !name.trim())}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {mode === 'signin' ? 'Open my study space 🌸' : 'Begin my journey 🌸'}
+              {mode === 'signin' ? 'Open my study space' : 'Begin my journey'} <Mark />
             </button>
           </form>
           <p className="mt-5 text-center text-xs text-ink-faint">

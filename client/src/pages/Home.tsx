@@ -3,9 +3,9 @@ import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Clock, Flame, Play, Pl
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { QuoteCard } from '../components/QuoteCard';
-import { RiverScene } from '../components/RiverScene';
+import { Ambient, Mark, Scene } from '../components/Scene';
 import { TaskForm, TaskItem } from '../components/TaskParts';
-import { Counter, NamedIcon, Petals, ProgressBar, ProgressRing } from '../components/ui';
+import { Counter, NamedIcon, ProgressBar, ProgressRing } from '../components/ui';
 import { SUBJECTS } from '../data/syllabus';
 import { fmtMinutes, fromDateStr, greeting, today } from '../lib/date';
 import { minutesByDate, overallProgress, streaks, subjectStats } from '../lib/stats';
@@ -60,9 +60,9 @@ export default function Home() {
     <div>
       {/* ---------- Immersive hero ---------- */}
       <section className="relative h-[100svh] min-h-[620px] overflow-hidden">
-        <RiverScene />
-        <Petals count={18} />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#fdf3f3] to-transparent" />
+        <Scene />
+        <Ambient count={18} />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[color:var(--bg-base)] to-transparent" />
 
         <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 pt-6 sm:px-8 sm:pt-10">
           <motion.div
@@ -71,7 +71,7 @@ export default function Home() {
           >
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-bloom-500">Bloom · GATE {profile.targetYear}</p>
             <h1 className="mt-2 text-3xl leading-tight text-ink sm:text-4xl">
-              {greeting()}, <span className="italic text-bloom-600">{name}</span> 🌸
+              {greeting()}, <span className="italic text-bloom-600">{name}</span> <Mark />
             </h1>
             {profile.showMotivation && (
               <p className="mt-3 text-sm leading-relaxed text-ink-soft">{personalMessage(todayMin, profile.dailyGoalMin, todays.length - doneCount, streak)}</p>
@@ -179,7 +179,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <p className="mt-10 text-center font-serif text-lg italic text-bloom-600/80">Little steps. Daily growth. One big dream. 🌸</p>
+        <p className="mt-10 text-center font-serif text-lg italic text-bloom-600/80">Little steps. Daily growth. One big dream. <Mark /></p>
       </section>
       <TaskForm open={formOpen} onClose={() => setFormOpen(false)} task={editing} />
     </div>

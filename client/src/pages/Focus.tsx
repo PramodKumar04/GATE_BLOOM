@@ -2,13 +2,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Coffee, Flower2, Headphones, Minimize2, Pause, Play, Plus, RotateCcw, SkipForward, Square, Trash2, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ConceptSelect, SubjectSelect } from '../components/TaskParts';
-import { EmptyState, Field, Glass, Modal, PageHeader, Petals, ProgressBar, Segmented } from '../components/ui';
+import { EmptyState, Field, Glass, Modal, PageHeader, ProgressBar, Segmented } from '../components/ui';
+import { Ambient as AmbientFx } from '../components/Scene';
 import { QUOTES } from '../data/quotes';
 import { conceptName, subjectName } from '../data/syllabus';
 import type { Ambient } from '../lib/audio';
 import { fmtClock, fmtDate, fmtMinutes, relDay, today } from '../lib/date';
 import { minutesByDate } from '../lib/stats';
 import { cn, pct } from '../lib/utils';
+import { genderize } from '../lib/look';
 import { elapsedMs, useStore } from '../store';
 import { useUI } from '../store/ui';
 
@@ -38,7 +40,7 @@ function BigRing({ progress, children, size = 300 }: { progress: number; childre
             <stop offset="0" stopColor="rgb(var(--b300))" /><stop offset="1" stopColor="rgb(var(--b500))" />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.6)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgb(var(--surface) / 0.6)" strokeWidth={stroke} fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke="url(#ring-grad)" strokeWidth={stroke} fill="none" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - progress)} style={{ transition: 'stroke-dashoffset 0.3s linear' }} />
       </svg>
@@ -56,6 +58,7 @@ function Immersive({ onMinimize }: { onMinimize: () => void }) {
   const now = useNow(timer.status === 'running');
   const elapsed = elapsedMs(timer, now) / 1000;
   const remaining = Math.max(0, timer.durationSec - elapsed);
+  const gender = useStore((s) => s.profile.gender);
   const [line, setLine] = useState(() => FOCUS_LINES[Math.floor(Math.random() * FOCUS_LINES.length)]);
   useEffect(() => {
     const id = setInterval(() => setLine(FOCUS_LINES[Math.floor(Math.random() * FOCUS_LINES.length)]), 5 * 60 * 1000);
@@ -66,11 +69,11 @@ function Immersive({ onMinimize }: { onMinimize: () => void }) {
     <motion.div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
       <motion.div
         className="absolute inset-0"
-        style={{ background: 'linear-gradient(120deg, rgb(var(--b100)), #efeafb, #fdeee4, rgb(var(--b50)), #e9f2ea)', backgroundSize: '400% 400%' }}
+        style={{ background: 'linear-gradient(120deg, rgb(var(--b100)), rgb(var(--lav100)), rgb(var(--pea100)), rgb(var(--b50)), rgb(var(--sag100)))', backgroundSize: '400% 400%' }}
         animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
         transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
       />
-      <Petals count={10} />
+      <AmbientFx count={10} />
       <motion.div className="absolute h-[70vmin] w-[70vmin] rounded-full bg-white/30 blur-3xl" animate={{ scale: timer.status === 'running' ? [1, 1.12, 1] : 1 }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} />
       <button className="btn-icon absolute right-4 top-4 bg-white/40" onClick={onMinimize} aria-label="Leave focus view (timer keeps running)" title="Minimise"><Minimize2 className="h-4 w-4" /></button>
 
@@ -84,7 +87,7 @@ function Immersive({ onMinimize }: { onMinimize: () => void }) {
           </BigRing>
         </div>
         <AnimatePresence mode="wait">
-          <motion.p key={line} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-md font-serif text-lg italic text-ink-soft">“{line}”</motion.p>
+          <motion.p key={line} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-md font-serif text-lg italic text-ink-soft">“{genderize(line, gender)}”</motion.p>
         </AnimatePresence>
         <div className="mt-8 flex justify-center gap-3">
           {timer.status === 'running' ? (
