@@ -1,6 +1,5 @@
 import { Download, LogOut, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { BackendPanel } from '../components/BackendStatus';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { Field, Glass, PageHeader, Segmented, Toggle } from '../components/ui';
@@ -165,15 +164,9 @@ export default function Settings() {
 
         <AccountCard />
 
-        <Glass className="space-y-3 p-6">
-          <h2 className="section-title">Backend status</h2>
-          <p className="text-sm text-ink-soft">Live check of the Bloom server and your MongoDB database.</p>
-          <BackendPanel />
-        </Glass>
-
         <Glass className="space-y-3 p-6 lg:col-span-2">
           <h2 className="section-title">Your data</h2>
-          <p className="text-sm text-ink-soft">Your progress lives in your account on the server (MongoDB) and follows you to any device you sign in on. A copy is cached on this device so Bloom keeps working offline. Download a backup any time.</p>
+          <p className="text-sm text-ink-soft">Your progress is saved to your account and follows you to any device you sign in on. A copy is cached on this device so Bloom keeps working offline. Download a backup any time.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-soft" onClick={exportData}><Download className="h-4 w-4" />Download backup</button>
             <button className="btn-ghost" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" />Restore from backup</button>
